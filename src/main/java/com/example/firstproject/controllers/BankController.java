@@ -1,4 +1,4 @@
-package com.example.firstproject.controller;
+package com.example.firstproject.controllers;
 
 import com.example.firstproject.models.CompteDto;
 import com.example.firstproject.models.OperationCompteDto;

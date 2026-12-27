@@ -38,6 +38,7 @@ public class DebiterService extends OperationCompteService {
         if (solde < operationDebit.getMontantOperation()) {
             throw new RetraitImpossibleException(SOLDE_INSUFFISANT);
         }
+
         compteValide.setSolde(solde - operationDebit.getMontantOperation());
 
         return mapper.toCompteDto(compteRepository.save(compteValide));

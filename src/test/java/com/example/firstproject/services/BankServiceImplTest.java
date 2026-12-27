@@ -11,7 +11,7 @@
 //import com.example.firstproject.models.CompteDto;
 //import com.example.firstproject.models.OperationCompteDto;
 //import com.example.firstproject.repositories.CompteRepository;
-//import com.example.firstproject.services.ra.RaValidation;
+//import com.example.firstproject.services.ra.ReglesValidation;
 //import com.example.firstproject.utils.ResourceTestUtils;
 //import org.junit.jupiter.api.Assertions;
 //import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +29,15 @@
 //class BankServiceImplTest {
 //
 //    @Mock
+//    private CrediterService crediterService;
+//
+//    @Mock
+//    private DebiterService debiterService;
+//
+//    @Mock
+//    private OperationCompteService operationCompteService;
+//
+//    @Mock
 //    private CompteRepository compteRepository;
 //
 //    @Mock
@@ -37,13 +46,17 @@
 //    private CompteDto compteDto;
 //    private CompteEntity compteEntity;
 //    private OperationCompteEntity operationCompteEntity;
-//    private RaValidation raValidation;
+//    private ReglesValidation raValidation;
 //    private BankService bankService;
+//
 //
 //    @BeforeEach
 //    void setUp() {
-//        raValidation = new RaValidation();
-//        bankService = new BankServiceImpl(compteRepository, mapper, raValidation);
+//        raValidation = new ReglesValidation();
+//        bankService = new BankService(compteRepository, mapper, crediterService, debiterService, operationCompteService);
+//        crediterService = new CrediterService(compteRepository, mapper, raValidation);
+//        debiterService = new DebiterService(compteRepository, mapper, raValidation);
+//
 //        compteDto = ResourceTestUtils.getCompte();
 //        compteEntity = ResourceTestUtils.getCompteEntity();
 //        operationCompteEntity = ResourceTestUtils.getOperationCompteEntity();
@@ -96,7 +109,7 @@
 //        bankService.creerCompte(getCompte());
 //        Mockito.when(compteRepository.findById(Mockito.anyString())).thenReturn(Optional.of(compteEntity));
 //
-//        CompteDto reponse = bankService.crediterOuDebiter(operationCompteDto);
+//        CompteDto reponse = bankService.crediter(operationCompteDto);
 //        Assertions.assertNotNull(reponse);
 //    }
 //
@@ -106,12 +119,12 @@
 //        operationCompteDto.setMontantOperation(23_000.0);
 //        Assertions.assertThrows(RessourceNonTrouveException.class,
 //                () ->
-//                        bankService.crediterOuDebiter(operationCompteDto));
+//                        bankService.crediter(operationCompteDto));
 //    }
 //
 //
 //    @Test
-//    void crediterOuDebiter_Succes() {
+//    void crediter_Succes() {
 //        OperationCompteDto operationCompteDto = ResourceTestUtils.getOperationCompteDto();
 //        operationCompteDto.setMontantOperation(3_000.0);
 //        operationCompteDto.setTypeOperation(TypeOperation.DEBIT);
@@ -127,32 +140,35 @@
 //        Mockito.when(compteRepository.save(Mockito.any())).thenReturn(compteEntity);
 //        Mockito.when(compteRepository.findById(Mockito.anyString())).thenReturn(Optional.of(compteEntity));
 //
-//        CompteDto response = bankService.crediterOuDebiter(operationCompteDto);
+//        CompteDto response = bankService.crediter(operationCompteDto);
 //        Assertions.assertNotNull(response);
 //    }
 //
 //    @Test
-//    void crediterOuDebiter_retourneRessourceNotFoundException() {
+//    void crediter_retourneRessourceNotFoundException() {
+//
 //        OperationCompteDto operationCompteDto = new OperationCompteDto();
 //        operationCompteDto.setMontantOperation(23_000.0);
 //        operationCompteDto.setNumeroCompte(getCompte().getNumeroCompte());
+//
+//        Mockito.when(crediterService.crediter(Mockito.any(OperationCompteDto.class))).thenThrow(new RessourceNonTrouveException("compte introuvable"));
 //        Assertions.assertThrows(RessourceNonTrouveException.class,
 //                () ->
-//                        bankService.crediterOuDebiter(operationCompteDto));
+//                        bankService.crediter(operationCompteDto));
 //    }
 //
 //    @Test
-//    void crediterOuDebiter_retourneIncorrectMontantException() {
+//    void crediter_retourneIncorrectMontantException() {
 //        OperationCompteDto operationCompteDto = new OperationCompteDto();
 //        operationCompteDto.setMontantOperation(0.00);
 //        operationCompteDto.setNumeroCompte(getCompte().getNumeroCompte());
 //        Assertions.assertThrows(MontantInvalideException.class,
 //                () ->
-//                        bankService.crediterOuDebiter(operationCompteDto));
+//                        bankService.crediter(operationCompteDto));
 //    }
 //
 //    @Test
-//    void crediterOuDebiter_retourneRetraitImpossibleException() {
+//    void crediter_retourneRetraitImpossibleException() {
 //
 //        OperationCompteDto operationCompteDto = ResourceTestUtils.getOperationCompteDto();
 //        operationCompteDto.setNumeroCompte(getCompte().getNumeroCompte());
@@ -171,10 +187,10 @@
 //
 //        Assertions.assertTrue(compteEntity.getSolde() < operationCompteDto.getMontantOperation());
 //        Assertions.assertThrows(RetraitImpossibleException.class,
-//                () -> bankService.crediterOuDebiter(operationCompteDto));
+//                () -> bankService.crediter(operationCompteDto));
 //    }
 //
-//    @Disabled (" Je vais revenir sur ce test")
+//    @Disabled(" Je vais revenir sur ce test")
 //    @Test
 //    void tranferer_retourneSucces() {
 //        OperationCompteDto opExpediteur = new OperationCompteDto();
