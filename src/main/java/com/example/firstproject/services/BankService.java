@@ -31,12 +31,16 @@ public class BankService implements IBankService {
 
     @Override
     public CompteDto creerCompte(CompteDto compte) {
+        log.info("Début de la création du compte");
+
         compteRepository.findById(compte.getNumeroCompte())
                 .ifPresent(compteEntity -> {
                     throw new RessourceExistanteException(CE_COMPTE_EXISTE_DEJA);
                 });
         OperationCompteDto operation = mapper.toOperationCompteDto(compte, CREDIT);
         CompteEntity compteEntity = mapper.toCompteEntity(compte, operation);
+
+        log.info("Fin de la création du compte");
         return mapper.toCompteDto(compteRepository.save(compteEntity));
     }
 

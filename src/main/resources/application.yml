@@ -23,3 +23,7 @@ logbook:
   obfuscate:
     body:
       - numeroCompte
+
+logging:
+  pattern:
+    level: "%5p [requestId=%X{requestId:-}]"

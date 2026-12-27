@@ -1,9 +1,6 @@
-package com.example.firstproject;
+package com.example.firstproject.exceptions;
 
 
-import com.example.firstproject.exceptions.RessourceExistanteException;
-import com.example.firstproject.exceptions.RessourceNonTrouveException;
-import com.example.firstproject.exceptions.RetraitImpossibleException;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
